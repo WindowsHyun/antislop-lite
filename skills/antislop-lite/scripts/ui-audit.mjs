@@ -229,4 +229,23 @@ function isMainModule() {
   }
 }
 
-if (isMainModule()) process.exitCode = main(process.argv.slice(2));
+// A reader that closes early (`| head`) makes writes fail with EPIPE. Stop writing to that
+// stream quietly and let the run finish, so the exit code still reflects what it found.
+// Any other stream error is still fatal.
+function quietWriter(stream) {
+  let closed = false;
+  stream.on("error", (error) => {
+    if (error.code !== "EPIPE" && error.code !== "ERR_STREAM_DESTROYED") throw error;
+    closed = true;
+  });
+  return (text) => {
+    if (!closed) stream.write(text);
+  };
+}
+
+if (isMainModule()) {
+  process.exitCode = main(process.argv.slice(2), {
+    stdout: quietWriter(process.stdout),
+    stderr: quietWriter(process.stderr),
+  });
+}

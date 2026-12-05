@@ -68,6 +68,7 @@ Files with an unterminated fence are not scanned for duplicates, and the report 
 - Fence detection is line based. A line that looks like a fence opener (three or more backticks or tildes at the start of a line, at any indentation) is treated as one. This only ever protects more text, at the price of leaving an odd file untouched.
 - Only whitespace is changed. Repeated or low-value content is a human judgement: use `--dupes` and decide.
 - Nothing here measures token usage. The estimate is bytes divided by 4.
+- Closed output pipe (applies to `lite-cleanup.mjs` and `ui-audit.mjs`): if the reader closes early, as with `| head`, the script stops writing to stdout quietly, prints no stack trace, and still runs to completion. The exit code therefore still reflects what the run found (`1` for `--check` with changes or `ui-audit` with candidates), and a `--write` run is never left half applied. The shell may still report the exit status of the last command in the pipeline instead, for example `head`'s.
 
 ## If Node is not available
 

@@ -78,7 +78,7 @@ Why: a fabricated claim in a mock-up tends to survive into production, and some 
 
 Every shipped control does something or is removed. That includes navbar entries with no destination, buttons with no handler, tabs with no panel, and "learn more" links to nowhere.
 
-1. Run the scanner: `node "<skill-dir>/scripts/ui-audit.mjs" <files or dirs>`. It lists candidates with `file:line`. It is a heuristic: it misses handlers wired to functions that do nothing and attributes split over several lines, and it flags legitimate code such as a deliberate `#` link. Check each hit and keep the ones that are real.
+1. Run the scanner: `node "<skill-dir>/scripts/ui-audit.mjs" <files or dirs>`. It lists candidates with `file:line`. It is a heuristic: it misses handlers wired to functions that do nothing and attributes split over several lines, and it flags legitimate code such as a deliberate `#` link. Check each hit and keep the ones that are real. Piping its output through `head` is safe: it stops writing quietly when the reader closes and keeps its exit code.
 2. Use the UI. Click every control, Tab through the page, narrow the window. If you cannot run it (no browser, no dev server), say so and claim only what you checked by reading.
 
 ## Review mode

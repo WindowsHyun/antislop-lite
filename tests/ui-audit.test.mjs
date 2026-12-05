@@ -7,6 +7,7 @@ import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { main, scanText } from "../skills/antislop-lite/scripts/ui-audit.mjs";
+import { runWithReaderClosingEarly } from "./helpers.mjs";
 
 const SCRIPT = fileURLToPath(new URL("../skills/antislop-lite/scripts/ui-audit.mjs", import.meta.url));
 const FIXTURES = fileURLToPath(new URL("./fixtures/ui", import.meta.url));
@@ -157,5 +158,21 @@ describe("main (CLI)", () => {
     assert.equal(spawnSync(process.execPath, [SCRIPT]).status, 2);
     assert.equal(spawnSync(process.execPath, [SCRIPT, FIXTURES]).status, 1);
     assert.equal(spawnSync(process.execPath, [SCRIPT, path.join(FIXTURES, "clean.html")]).status, 0);
+  });
+});
+
+describe("closed stdout (piped to a reader that exits early)", () => {
+  it("exits quietly, with no stack trace, and keeps the exit code of the run", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "ui-audit-pipe-"));
+    try {
+      // 4000 findings: several hundred KB of output, far more than a pipe buffer.
+      writeFileSync(path.join(dir, "many.html"), '<a href="#">Link number</a>\n'.repeat(4000));
+      const result = await runWithReaderClosingEarly(SCRIPT, [path.join(dir, "many.html")]);
+      assert.ok(result.stdoutBytes > 0, "the reader should have received some output before closing");
+      assert.equal(result.stderr, "");
+      assert.equal(result.code, 1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

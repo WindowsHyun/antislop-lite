@@ -7,6 +7,7 @@ import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { cleanText, findDuplicateParagraphs, main } from "../skills/antislop-lite/scripts/lite-cleanup.mjs";
+import { runWithReaderClosingEarly } from "./helpers.mjs";
 
 const SCRIPT = fileURLToPath(new URL("../skills/antislop-lite/scripts/lite-cleanup.mjs", import.meta.url));
 const md = { markdown: true };
@@ -343,5 +344,26 @@ describe("main (CLI)", () => {
     const result = spawnSync(process.execPath, [SCRIPT, "--help"], { encoding: "utf8" });
     assert.equal(result.status, 0);
     assert.match(result.stdout, /Usage: node lite-cleanup\.mjs/);
+  });
+});
+
+describe("closed stdout (piped to a reader that exits early)", () => {
+  it("exits quietly, with no stack trace, and keeps the exit code of the run", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "lite-cleanup-pipe-"));
+    try {
+      // About 600 KB of --dupes output, far more than a pipe buffer, plus one change so --check must exit 1.
+      let text = "";
+      for (let i = 0; i < 4000; i++) {
+        const paragraph = `Duplicated paragraph number ${i} with enough padding text to pass the eighty character minimum.`;
+        text += `${paragraph}\n\n${paragraph}\n\n`;
+      }
+      writeFileSync(path.join(dir, "big.md"), `${text}tail   \n`);
+      const result = await runWithReaderClosingEarly(SCRIPT, ["--check", "--dupes", path.join(dir, "big.md")]);
+      assert.ok(result.stdoutBytes > 0, "the reader should have received some output before closing");
+      assert.equal(result.stderr, "");
+      assert.equal(result.code, 1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
