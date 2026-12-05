@@ -1,10 +1,10 @@
 ---
 name: antislop-lite
-description: Keeps UI work from falling back to generic "AI-default" design (blue-purple gradient washes, glass and glow on everything, template hero plus identical card grids, dead buttons, invented stats) while building, restyling or reviewing web pages, components, dashboards and landing pages. Also trims blank-line and trailing-space bloat and reports duplicate paragraphs in files that are loaded into model context again and again (CLAUDE.md, AGENTS.md, SKILL.md, prompt templates, docs). Use for front-end design, UI review or audit requests, and when asked to tidy or slim such context files. Not for backend, data or other non-UI work.
+description: UI work and context-file cleanup. Use whenever you build, restyle, extend or review a user interface (web page, landing page, pricing section, dashboard, form, navigation, component) in HTML/CSS, React/JSX, Vue, Svelte or Tailwind. Load it before writing, editing or critiquing any UI code, including small changes like adding a form or a button, even when design quality is not mentioned, and whenever the user names a level (lite, full, ultra). It gives the procedure that avoids the generic AI-default look (gradient washes, glass and glow everywhere, template hero plus card grid, dead buttons, invented stats) and the format for UI reviews. Also load it before you tidy, clean up, shorten or slim a file that is loaded into model context (CLAUDE.md, AGENTS.md, SKILL.md, prompt templates, docs), or when asked to cut its token cost. It has a safe whitespace cleanup script to run instead of rewriting the file by hand, and a duplicate-paragraph report. Not for backend, data, CLI or other non-UI work.
 license: MIT
 compatibility: The bundled scripts need Node.js 18 or newer and nothing else.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # antislop-lite
@@ -58,7 +58,7 @@ node "<skill-dir>/scripts/lite-cleanup.mjs" --check docs/         # exit 1 if an
 node "<skill-dir>/scripts/lite-cleanup.mjs" --dupes CLAUDE.md docs/   # list duplicate paragraphs
 ```
 
-Workflow: dry run, show the per-file byte counts, then `--write` if the user asked for the cleanup. Suggest reviewing `git diff` afterwards. `--dupes` is report only: show the `file:line` list and let the human decide, because a repeated paragraph is sometimes deliberate emphasis. Read `references/lite-cleanup.md` for what the script leaves alone, the flags and the limits.
+Workflow: dry run, show the per-file byte counts, then `--write` if the user asked for the cleanup. Suggest reviewing `git diff` afterwards. Then run `--dupes` once on the same files and mention any hits, since a repeated paragraph usually costs more tokens than the whitespace did. `--dupes` is report only: show the `file:line` list and let the human decide, because a repeated paragraph is sometimes deliberate emphasis. Read `references/lite-cleanup.md` for what the script leaves alone, the flags and the limits.
 
 It collapses blank-line runs, strips trailing whitespace and trims the end of the file, while leaving fenced code, YAML frontmatter, line endings and Markdown hard breaks (exactly two trailing spaces) exactly as they were.
 
