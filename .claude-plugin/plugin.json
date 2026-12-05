@@ -1,0 +1,13 @@
+{
+  "name": "antislop-lite",
+  "description": "Keep UI work from defaulting to generic AI design, and trim whitespace bloat from files that are loaded into model context.",
+  "version": "0.1.0",
+  "author": {
+    "name": "WindowsHyun",
+    "url": "https://github.com/WindowsHyun"
+  },
+  "homepage": "https://github.com/WindowsHyun/antislop-lite",
+  "repository": "https://github.com/WindowsHyun/antislop-lite",
+  "license": "MIT",
+  "keywords": ["ui", "design", "antislop", "skill", "context", "cleanup"]
+}

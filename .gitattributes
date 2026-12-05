@@ -1,0 +1,5 @@
+# Keep every file LF in the working tree, including on Windows checkouts.
+* text=auto eol=lf
+
+# Fixtures are scanned, never rewritten: store and check them out exactly as committed.
+tests/fixtures/** -text

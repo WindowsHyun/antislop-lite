@@ -1,0 +1,17 @@
+{
+  "name": "antislop-lite",
+  "description": "The antislop-lite skill: UI antislop procedure plus a safe whitespace cleanup script.",
+  "owner": {
+    "name": "WindowsHyun",
+    "url": "https://github.com/WindowsHyun"
+  },
+  "plugins": [
+    {
+      "name": "antislop-lite",
+      "source": "./",
+      "description": "Keep UI work from defaulting to generic AI design, and trim whitespace bloat from files that are loaded into model context.",
+      "category": "design",
+      "tags": ["ui", "design", "context", "cleanup"]
+    }
+  ]
+}
