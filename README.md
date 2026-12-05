@@ -52,7 +52,13 @@ cp -r skills/antislop-lite ~/.agents/skills/antislop-lite
 cp -r skills/antislop-lite <your-repo>/.agents/skills/antislop-lite
 ```
 
-Codex picks up changes automatically; restart it if the skill does not appear. Invoke it explicitly with `/skills` or by typing `$antislop-lite`, or let Codex choose it from the description.
+Codex picks up changes automatically; restart it if the skill does not appear. Invoke it explicitly with `/skills` or by typing `$antislop-lite` in your prompt.
+
+Codex can also choose a skill on its own from its description. With many skills installed, though, the description the model sees can be cut down to a few words, and then it will not pick this one unprompted. To have it used without typing `$antislop-lite`, add a line to the repository's `AGENTS.md`:
+
+```markdown
+For any UI work (building, restyling or reviewing pages and components) and when tidying context files such as CLAUDE.md or AGENTS.md, use the `antislop-lite` skill.
+```
 
 ### Either agent, with the `skills` CLI
 
@@ -73,6 +79,29 @@ Ask for UI work as usual, or name the skill. Pick a level by saying it (`ultra`,
 | `ultra` | `full`, with numeric caps as hard limits: glass on at most 1-2 elements, glow on at most 1-2 focus accents, 2-3 core colours plus 1 accent, one radius system. Exceeding one needs its own written justification. |
 
 Ask the agent to review a UI and it reports findings ranked by severity with locations, without rewriting anything.
+
+Example prompts:
+
+```text
+Build a pricing section in pricing.html. Use the ultra level.
+Review the UI in index.html.                      (reports only, changes nothing)
+Clean up the whitespace in CLAUDE.md.             (dry run first, then --write)
+Slim down AGENTS.md, it is loaded every session.  (cleanup plus a duplicate-paragraph report)
+```
+
+To invoke it by name: `/antislop-lite:antislop-lite ultra` (Claude Code plugin), `/antislop-lite ultra` (Claude Code standalone skill) or `$antislop-lite` (Codex).
+
+## How it was checked
+
+Beyond the unit tests, the skill was run in real headless sessions on Windows (Claude Code 2.1.336 with Sonnet, Codex CLI 0.172.0). These are small samples, not a benchmark.
+
+- **Claude Code, automatic loading.** With this plugin loaded through `--plugin-dir` and no user-level plugins, six prompts that should load the skill did (build a pricing section, review a page, restyle a landing page, add a login form, clean up `CLAUDE.md`, slim down `CLAUDE.md`), and two that should not (a JavaScript bug fix, an SQL query) did not. An earlier wording of the description loaded for the cleanup prompt only and missed the UI prompts, which is why the description now leads with when to use it. In a second setup with 15 plugins and 107 skills installed, three of those prompts (build, review, cleanup) were run and all three loaded the skill.
+- **Claude Code, behaviour.**
+  - Review: it read the reference, ran `ui-audit.mjs`, reported findings by severity with `file:line`, and left the file untouched.
+  - Build at `ultra`: the page had no gradients, glass or shadows, it had focus-visible and narrow-screen rules and labelled its placeholder prices, and the reply listed the purpose of each technique and the tally against the limits.
+  - Cleanup: dry run, then `--write`. Fenced code and the Markdown hard break survived.
+- **Codex.** The skill is discovered from `.agents/skills`. Invoked with `$antislop-lite`, and again with only the `AGENTS.md` line shown above, it ran the scripts and gave the same cleanup result. With neither, in a setup with many other skills installed, Codex did not choose it, and its hand edit of the same file changed the contents of a code block.
+- **Not checked:** macOS and Linux sessions, other models, installing through the marketplace commands (the plugin was loaded with `--plugin-dir`), and symbolic-link handling on Windows (those two tests are skipped there).
 
 ## The scripts
 
@@ -137,6 +166,30 @@ cp -r skills/antislop-lite ~/.agents/skills/antislop-lite
 # 두 에이전트 공통 (Node.js 22.20 이상)
 npx skills add WindowsHyun/antislop-lite --skill antislop-lite
 ```
+
+사용:
+
+- UI 작업은 평소처럼 요청하면 됩니다. 단계는 "ultra 레벨로", "lite로"처럼 말하면 되고 기본은 `full`입니다.
+- "index.html UI 리뷰해줘"라고 하면 고치지 않고 심각도순으로 위치(`file:line`)와 함께 지적만 합니다.
+- "CLAUDE.md 공백 정리해줘"라고 하면 미리보기(dry run)를 먼저 보여 주고, 요청한 경우에만 `--write`로 적용한 뒤 중복 문단을 한 번 확인합니다.
+- 이름으로 직접 부르려면 Claude Code 플러그인은 `/antislop-lite:antislop-lite ultra`, Claude Code 단독 스킬은 `/antislop-lite ultra`, Codex는 `$antislop-lite`입니다.
+
+Codex에서 자동으로 쓰게 하려면: 스킬이 많이 설치된 환경에서는 Codex가 모델에게 보여 주는 설명문이 몇 단어로 잘려서 이 스킬을 스스로 고르지 못할 수 있습니다. `$antislop-lite`로 직접 부르거나, 저장소의 `AGENTS.md`에 아래 한 줄을 넣으세요.
+
+```markdown
+UI 작업(페이지·컴포넌트 제작, 수정, 리뷰)과 CLAUDE.md·AGENTS.md 같은 컨텍스트 파일 정리에는 `antislop-lite` 스킬을 사용한다.
+```
+
+스크립트만 따로 쓰기:
+
+```bash
+node skills/antislop-lite/scripts/lite-cleanup.mjs CLAUDE.md            # 미리보기, 아무것도 쓰지 않음
+node skills/antislop-lite/scripts/lite-cleanup.mjs --write CLAUDE.md    # 적용
+node skills/antislop-lite/scripts/lite-cleanup.mjs --dupes CLAUDE.md    # 중복 문단 보고(삭제하지 않음)
+node skills/antislop-lite/scripts/ui-audit.mjs src/                     # 죽은 링크·빈 핸들러 후보 찾기(휴리스틱)
+```
+
+검증 범위와 한계는 위의 "How it was checked" 절에 있습니다.
 
 ## License
 
